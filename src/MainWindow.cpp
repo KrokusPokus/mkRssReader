@@ -348,8 +348,12 @@ void CMainWindow::NextUnread(bool bMarkRead)
 {
     if (bMarkRead && m_pTree->CurrentType() == CFeedTree::EType::Feed)
         MarkFeedRead(true);
-    if (!m_pTree->SelectNextUnread())
-        statusBar()->showMessage(tr("No more unread articles"), 4000);
+    if (m_pTree->SelectNextUnread())
+        return;
+    statusBar()->showMessage(tr("No more unread articles"), 4000);
+    // The articles just marked as read no longer belong here
+    if (m_pUnreadOnlyAction->isChecked())
+        RefreshList();
 }
 
 // =============================================================================================== Feeds
