@@ -1,5 +1,5 @@
 /* Two-column newspaper page. The class names are those of GreatNews, so its styles can be used as a starting point. */
-body { margin: 0; padding: 0 10px 10px; background: #c0c0c0; color: #202020; font: 15px 'Liberation Sans', sans-serif; }
+body { margin: 0; padding: 0 10px 10px; background: #c0c0c0; color: #000; font: 15px 'Liberation Sans', sans-serif; }
 
 div.gn_pager { clear: both; margin: 10px; text-align: right; font: bold 13px 'Noto Sans', sans-serif; }
 .gn_pager span, .gn_pager a { padding: 5px 10px; }
