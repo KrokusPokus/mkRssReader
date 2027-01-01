@@ -1,7 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=RSS Reader
-Exec=mkRssReader
+Exec=mkRssReader %F
+MimeType=text/x-opml+xml;
 Icon=mkRssReader
 Categories=Network;News;Feed;
 StartupWMClass=mkRssReader

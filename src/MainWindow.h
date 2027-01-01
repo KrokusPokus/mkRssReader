@@ -25,6 +25,7 @@ public:
     CMainWindow(QSettings& settings, const CConfig& config, CDatabase& db, QWidget* pParent = nullptr);
 
     void Start();       // first page and first update, after the window is visible
+    void OpenFiles(const QStringList& aPaths);      // OPML files from the command line or a second start; asks before importing
 
 protected:
     void closeEvent(QCloseEvent* pEvent) override;
@@ -59,6 +60,8 @@ private:
     void EditCurrent();
     void DeleteCurrent();
     void ImportOpml();
+    void ImportOpmlFile(const QString& sPath);
+    void OpenPendingFiles();
     void ExportOpml();
     void ShowSettings();
     void ShowSearch();
@@ -71,6 +74,8 @@ private:
     CDatabase&     m_db;
     CFeedUpdater   m_updater;
     QTimer         m_searchTimer;
+    QTimer         m_openTimer;
+    QStringList    m_aPendingFiles;
 
     QSplitter*     m_pSplitter = nullptr;
     CFeedTree*     m_pTree = nullptr;

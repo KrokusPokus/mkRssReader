@@ -14,6 +14,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QInputDialog>
 #include <QLabel>
@@ -77,6 +78,9 @@ CMainWindow::CMainWindow(QSettings& settings, const CConfig& config, CDatabase& 
     m_searchTimer.setInterval(250);
     connect(m_pSearchEdit, &QLineEdit::textChanged, &m_searchTimer, qOverload<>(&QTimer::start));
     connect(&m_searchTimer, &QTimer::timeout, this, &CMainWindow::RefreshList);
+    m_openTimer.setSingleShot(true);
+    m_openTimer.setInterval(300);
+    connect(&m_openTimer, &QTimer::timeout, this, &CMainWindow::OpenPendingFiles);
     auto* pEscape = new QShortcut(Qt::Key_Escape, this);
     connect(pEscape, &QShortcut::activated, this, &CMainWindow::HideSearch);
 
@@ -487,8 +491,32 @@ void CMainWindow::DeleteCurrent()
 void CMainWindow::ImportOpml()
 {
     const QString sPath = QFileDialog::getOpenFileName(this, tr("Import OPML"), QDir::homePath(), tr("OPML files (*.opml *.xml);;All files (*)"));
-    if (sPath.isEmpty())
-        return;
+    if (!sPath.isEmpty())
+        ImportOpmlFile(sPath);
+}
+
+void CMainWindow::OpenFiles(const QStringList& aPaths)
+{
+    m_aPendingFiles += aPaths;
+    OpenPendingFiles();
+}
+
+void CMainWindow::OpenPendingFiles()
+{
+    while (!m_aPendingFiles.isEmpty()) {
+        // An import reloads the tree, which must not happen underneath an open dialog
+        if (QApplication::activeModalWidget()) {
+            m_openTimer.start();
+            return;
+        }
+        const QString sPath = m_aPendingFiles.takeFirst();
+        if (QMessageBox::question(this, tr("Import OPML"), tr("Import the feeds from \"%1\"?").arg(QFileInfo(sPath).fileName())) == QMessageBox::Yes)
+            ImportOpmlFile(sPath);
+    }
+}
+
+void CMainWindow::ImportOpmlFile(const QString& sPath)
+{
     QFile file(sPath);
     QString sError;
     QList<qint64> aNewFeeds;
