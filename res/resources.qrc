@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file>mkRssReader.svg</file>
+    </qresource>
+    <qresource prefix="/style">
+        <file>default.css</file>
+    </qresource>
+</RCC>

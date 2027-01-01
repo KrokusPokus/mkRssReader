@@ -1,0 +1,30 @@
+/* Two-column newspaper page. The class names are those of GreatNews, so its styles can be used as a starting point. */
+body { margin: 0; padding: 0 10px 10px; background: #c0c0c0; color: #202020; font: 15px Tahoma, Verdana, 'DejaVu Sans', sans-serif; }
+
+div.gn_pager { clear: both; margin: 10px; text-align: right; font-size: 13px; font-weight: bold; }
+.gn_pager span, .gn_pager a { padding: 5px 10px; }
+.gn_pager span { color: #888; }
+.gn_pager .gn_pagenumber { color: #333; font-style: italic; }
+
+div.gn_page { display: flex; flex-wrap: wrap; align-items: stretch; column-gap: 2%; }
+div.gn_story, div.gn_stories { box-sizing: border-box; margin: 5px 0; padding: 4px; border-top: 1px solid #999; overflow: hidden; overflow-wrap: break-word; }
+div.gn_story { width: 100%; }
+div.gn_stories { width: 49%; }
+@media (max-width: 700px) { div.gn_stories { width: 100%; } }
+
+div.gn_storytitle { margin-bottom: 10px; font: bold 16px Arial, 'Liberation Sans', sans-serif; }
+a.gn_storytitle { color: #00f; text-decoration: none; }
+a.gn_storytitle:hover { text-decoration: underline; }
+.gn_readitem a.gn_storytitle { color: #44447c; }
+
+/* Read mark in front of the title, click to toggle */
+a.gn_mark { display: inline-block; box-sizing: border-box; width: 10px; height: 10px; margin-right: 7px; border: 1px solid #777; border-radius: 50%; }
+.gn_unreaditem a.gn_mark { background: #e07a10; border-color: #e07a10; }
+
+div.gn_storydetails { line-height: 1.35; }
+.gn_storydetails img, .gn_storydetails video { max-width: 100%; height: auto; }
+.gn_storydetails pre { overflow-x: auto; }
+div.gn_storyfooter { clear: both; margin-top: 15px; font: 10px Verdana, 'DejaVu Sans', sans-serif; }
+div.gn_empty { padding: 60px 20px; text-align: center; }
+
+.gn_noimages img { display: none; }
