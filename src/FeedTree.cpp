@@ -2,7 +2,8 @@
 
 #include <QDropEvent>
 #include <QHeaderView>
-#include <QIcon>
+#include <QIconEngine>
+#include <QPainter>
 #include <QTreeWidgetItemIterator>
 
 #include <functional>
@@ -13,6 +14,67 @@ constexpr int kTypeRole   = Qt::UserRole;
 constexpr int kIdRole     = Qt::UserRole + 1;
 constexpr int kNameRole   = Qt::UserRole + 2;
 constexpr int kUnreadRole = Qt::UserRole + 3;
+constexpr int kErrorRole  = Qt::UserRole + 4;
+
+// Feed icon with a small disc in the lower right corner: clock hands (waiting) or a circular arrow (running).
+// Drawn here because the icons of the themes are not legible at this size.
+class CUpdateIconEngine : public QIconEngine
+{
+public:
+    explicit CUpdateIconEngine(bool bRunning) : m_bRunning(bRunning) {}
+
+    QIconEngine* clone() const override { return new CUpdateIconEngine(*this); }
+
+    void paint(QPainter* pPainter, const QRect& rect, QIcon::Mode eMode, QIcon::State eState) override
+    {
+        QIcon::fromTheme(QStringLiteral("application-rss+xml")).paint(pPainter, rect, Qt::AlignCenter, eMode, eState);
+
+        pPainter->save();
+        pPainter->setRenderHint(QPainter::Antialiasing);
+        pPainter->translate(rect.topLeft());
+        pPainter->scale(rect.width() / 16.0, rect.height() / 16.0);     // from here on in units of a 16 px icon
+        pPainter->translate(11, 11);
+        pPainter->setPen(Qt::NoPen);
+        pPainter->setBrush(m_bRunning ? QColor(0x1e, 0x8e, 0x3e) : QColor(0x60, 0x68, 0x70));
+        pPainter->drawEllipse(QPointF(0, 0), 5, 5);
+        pPainter->setBrush(Qt::NoBrush);
+        pPainter->setPen(QPen(Qt::white, 1.2, Qt::SolidLine, Qt::FlatCap, Qt::MiterJoin));
+        if (m_bRunning) {
+            pPainter->drawArc(QRectF(-2.6, -2.6, 5.2, 5.2), 60 * 16, 290 * 16);
+            pPainter->setPen(Qt::NoPen);
+            pPainter->setBrush(Qt::white);
+            pPainter->drawPolygon(QPolygonF({ { 0.6, -0.4 }, { 3.8, -0.4 }, { 3.8, -3.6 } }));
+        }
+        else
+            pPainter->drawPolyline(QPolygonF({ { 0, -3.5 }, { 0, 0.5 }, { 2.8, 0.5 } }));
+        pPainter->restore();
+    }
+
+private:
+    bool m_bRunning;
+};
+
+// Red warning triangle for feeds with an error; the icons of the themes are mostly yellow or orange
+class CErrorIconEngine : public QIconEngine
+{
+public:
+    QIconEngine* clone() const override { return new CErrorIconEngine(*this); }
+
+    void paint(QPainter* pPainter, const QRect& rect, QIcon::Mode, QIcon::State) override
+    {
+        const QColor red(0xff, 0, 0);
+        pPainter->save();
+        pPainter->setRenderHint(QPainter::Antialiasing);
+        pPainter->translate(rect.topLeft());
+        pPainter->scale(rect.width() / 16.0, rect.height() / 16.0);     // from here on in units of a 16 px icon
+        pPainter->setPen(QPen(red, 1.4, Qt::SolidLine, Qt::FlatCap, Qt::RoundJoin));
+        pPainter->setBrush(Qt::white);      // legible on the selection and on dark backgrounds, too
+        pPainter->drawPolygon(QPolygonF({ { 8, 1.5 }, { 15, 14.3 }, { 1, 14.3 } }));
+        pPainter->fillRect(QRectF(7, 5, 2, 5), red);
+        pPainter->fillRect(QRectF(7, 11, 2, 2), red);
+        pPainter->restore();
+    }
+};
 
 CFeedTree::EType TypeOf(const QTreeWidgetItem* pItem)
 {
@@ -47,6 +109,9 @@ QTreeWidgetItem* NewItem(QTreeWidgetItem* pParent, CFeedTree::EType eType, qint6
 CFeedTree::CFeedTree(CDatabase& db, QWidget* pParent)
     : QTreeWidget(pParent)
     , m_db(db)
+    , m_waitingIcon(new CUpdateIconEngine(false))
+    , m_runningIcon(new CUpdateIconEngine(true))
+    , m_errorIcon(new CErrorIconEngine())
 {
     setColumnCount(1);
     header()->hide();
@@ -122,6 +187,31 @@ void CFeedTree::UpdateFeeds()
         UpdateItem(pRoot, feeds);
 }
 
+void CFeedTree::SetUpdateState(qint64 nFeed, CFeedUpdater::EState eState)
+{
+    if (eState == CFeedUpdater::EState::Idle)
+        m_states.remove(nFeed);
+    else
+        m_states.insert(nFeed, eState);
+    for (QTreeWidgetItem* pItem : Items()) {
+        if (TypeOf(pItem) == EType::Feed && IdOf(pItem) == nFeed) {
+            SetFeedIcon(pItem);
+            return;
+        }
+    }
+}
+
+void CFeedTree::SetFeedIcon(QTreeWidgetItem* pItem) const
+{
+    switch (m_states.value(IdOf(pItem), CFeedUpdater::EState::Idle)) {
+        case CFeedUpdater::EState::Waiting: pItem->setIcon(0, m_waitingIcon); break;
+        case CFeedUpdater::EState::Running: pItem->setIcon(0, m_runningIcon); break;
+        case CFeedUpdater::EState::Idle:
+            pItem->setIcon(0, pItem->data(0, kErrorRole).toBool() ? m_errorIcon : QIcon::fromTheme(QStringLiteral("application-rss+xml")));
+            break;
+    }
+}
+
 int CFeedTree::UpdateItem(QTreeWidgetItem* pItem, const QHash<qint64, SFeed>& feeds)
 {
     int nUnread = 0;
@@ -130,7 +220,8 @@ int CFeedTree::UpdateItem(QTreeWidgetItem* pItem, const QHash<qint64, SFeed>& fe
         nUnread = feed.nUnread;
         pItem->setData(0, kNameRole, feed.sName.isEmpty() ? feed.sUrl : feed.sName);
         pItem->setToolTip(0, feed.sError.isEmpty() ? feed.sUrl : feed.sUrl + QLatin1Char('\n') + feed.sError);
-        pItem->setIcon(0, feed.sError.isEmpty() ? QIcon::fromTheme(QStringLiteral("application-rss+xml")) : QIcon::fromTheme(QStringLiteral("dialog-warning")));
+        pItem->setData(0, kErrorRole, !feed.sError.isEmpty());
+        SetFeedIcon(pItem);
     }
     for (int i = 0; i < pItem->childCount(); ++i)
         nUnread += UpdateItem(pItem->child(i), feeds);

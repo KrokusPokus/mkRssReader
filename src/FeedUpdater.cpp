@@ -28,6 +28,7 @@ void CFeedUpdater::Update(const QList<qint64>& aFeeds)
         m_pending.insert(nFeed);
         m_aQueue.append(nFeed);
         ++m_nTotal;
+        emit StateChanged(nFeed, EState::Waiting);
     }
     if (m_pending.isEmpty())
         return;
@@ -40,6 +41,7 @@ void CFeedUpdater::StartNext()
     while (m_nRunning < kMaxRunning && !m_aQueue.isEmpty()) {
         const qint64 nFeed = m_aQueue.takeFirst();
         ++m_nRunning;
+        emit StateChanged(nFeed, EState::Running);
         Request(nFeed, QUrl(m_db.Feed(nFeed).sUrl), false);
     }
 }
@@ -129,6 +131,7 @@ void CFeedUpdater::Done(qint64 nFeed, int nNew, const QString& sError)
     m_nNew += nNew;
     if (!sError.isEmpty())
         ++m_nFailed;
+    emit StateChanged(nFeed, EState::Idle);
     emit FeedFinished(nFeed, nNew);
     emit Progress(m_nDone, m_nTotal);
     if (m_pending.isEmpty())

@@ -15,12 +15,15 @@ class CFeedUpdater : public QObject
     Q_OBJECT
 
 public:
+    enum class EState { Idle, Waiting, Running };
+
     explicit CFeedUpdater(CDatabase& db, QObject* pParent = nullptr);
 
     void Update(const QList<qint64>& aFeeds);
     bool IsRunning() const { return !m_pending.isEmpty(); }
 
 signals:
+    void StateChanged(qint64 nFeed, CFeedUpdater::EState eState);
     void Progress(int nDone, int nTotal);
     void FeedFinished(qint64 nFeed, int nNew);
     void Finished(int nNew, int nFailed);

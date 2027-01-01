@@ -87,6 +87,7 @@ CMainWindow::CMainWindow(QSettings& settings, const CConfig& config, CDatabase& 
     connect(&m_updater, &CFeedUpdater::Progress, this, [this](int nDone, int nTotal) {
         m_pStatusLabel->setText(tr("Updating feeds: %1 of %2").arg(nDone).arg(nTotal));
     });
+    connect(&m_updater, &CFeedUpdater::StateChanged, m_pTree, &CFeedTree::SetUpdateState);
     connect(&m_updater, &CFeedUpdater::FeedFinished, this, &CMainWindow::UpdateCounts);
     connect(&m_updater, &CFeedUpdater::Finished, this, &CMainWindow::OnUpdateFinished);
 

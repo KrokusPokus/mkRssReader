@@ -2,7 +2,10 @@
 #define FEEDTREE_H
 
 #include "Database.h"
+#include "FeedUpdater.h"
 
+#include <QHash>
+#include <QIcon>
 #include <QTreeWidget>
 
 // Tree with the root "All Feeds", groups and feeds. Order and groups can be changed by drag and drop.
@@ -17,6 +20,7 @@ public:
 
     void Reload();          // read everything from the database again; the selection stays
     void UpdateFeeds();     // unread counts, names, errors
+    void SetUpdateState(qint64 nFeed, CFeedUpdater::EState eState);     // overlay on the icon of the feed
 
     EType  CurrentType() const;
     qint64 CurrentId() const;
@@ -38,9 +42,14 @@ protected:
 private:
     QList<QTreeWidgetItem*> Items() const;  // in the order of display
     int  UpdateItem(QTreeWidgetItem* pItem, const QHash<qint64, SFeed>& feeds);
+    void SetFeedIcon(QTreeWidgetItem* pItem) const;
     void SaveOrder();
 
     CDatabase& m_db;
+    QHash<qint64, CFeedUpdater::EState> m_states;   // only waiting and running feeds; survives Reload()
+    QIcon      m_waitingIcon;
+    QIcon      m_runningIcon;
+    QIcon      m_errorIcon;
     bool       m_bReloading = false;
 };
 
