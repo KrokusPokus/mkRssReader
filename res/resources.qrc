@@ -1,6 +1,10 @@
 <RCC>
     <qresource prefix="/icons">
-        <file>mkRssReader.svg</file>
+        <file alias="mkRssReader-16.png">icons/mkRssReader-16.png</file>
+        <file alias="mkRssReader-24.png">icons/mkRssReader-24.png</file>
+        <file alias="mkRssReader-32.png">icons/mkRssReader-32.png</file>
+        <file alias="mkRssReader-48.png">icons/mkRssReader-48.png</file>
+        <file alias="mkRssReader-64.png">icons/mkRssReader-64.png</file>
     </qresource>
     <qresource prefix="/style">
         <file>default.css</file>

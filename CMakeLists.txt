@@ -98,6 +98,9 @@ install(TARGETS mkRssReader
 install(FILES res/mkRssReader.desktop
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
 )
-install(FILES res/mkRssReader.svg
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
-)
+foreach(size 16 24 32 48 64)
+    install(FILES res/icons/mkRssReader-${size}.png
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps
+        RENAME mkRssReader.png
+    )
+endforeach()

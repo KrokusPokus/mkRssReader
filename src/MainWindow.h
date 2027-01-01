@@ -70,7 +70,6 @@ private:
     CConfig        m_config;
     CDatabase&     m_db;
     CFeedUpdater   m_updater;
-    QTimer         m_updateTimer;
     QTimer         m_searchTimer;
 
     QSplitter*     m_pSplitter = nullptr;

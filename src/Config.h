@@ -12,8 +12,6 @@ public:
     void Load(QSettings& settings);
     void Save(QSettings& settings) const;
 
-    int  nUpdateMinutes = 30;       // 0: no automatic update
-    bool bUpdateAtStart = true;
     int  nPageSize = 10;
     bool bShowImages = true;
 };

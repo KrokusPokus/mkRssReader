@@ -6,7 +6,6 @@
 #include "PageBuilder.h"
 
 #include <QApplication>
-#include <QCheckBox>
 #include <QClipboard>
 #include <QCloseEvent>
 #include <QDesktopServices>
@@ -86,7 +85,6 @@ CMainWindow::CMainWindow(QSettings& settings, const CConfig& config, CDatabase& 
     });
     connect(&m_updater, &CFeedUpdater::FeedFinished, this, &CMainWindow::UpdateCounts);
     connect(&m_updater, &CFeedUpdater::Finished, this, &CMainWindow::OnUpdateFinished);
-    connect(&m_updateTimer, &QTimer::timeout, this, &CMainWindow::UpdateAll);
 
     RestoreWindow();
 }
@@ -98,10 +96,7 @@ void CMainWindow::Start()
                     m_pState->value(QStringLiteral("View/SelectedId"), 0).toLongLong());
     m_pTree->setFocus();
     RefreshList();
-    if (m_config.nUpdateMinutes > 0)
-        m_updateTimer.start(m_config.nUpdateMinutes * 60 * 1000);
-    if (m_config.bUpdateAtStart)
-        UpdateAll();
+    UpdateAll();
 }
 
 // =============================================================================================== Window
@@ -522,18 +517,9 @@ void CMainWindow::ShowSettings()
     QDialog dialog(this);
     dialog.setWindowTitle(tr("Settings"));
     auto* pLayout = new QFormLayout(&dialog);
-    auto* pInterval = new QSpinBox();
-    pInterval->setRange(0, 24 * 60);
-    pInterval->setSuffix(tr(" min"));
-    pInterval->setSpecialValueText(tr("never"));
-    pInterval->setValue(m_config.nUpdateMinutes);
-    auto* pAtStart = new QCheckBox(tr("Update at program start"));
-    pAtStart->setChecked(m_config.bUpdateAtStart);
     auto* pPageSize = new QSpinBox();
     pPageSize->setRange(1, 200);
     pPageSize->setValue(m_config.nPageSize);
-    pLayout->addRow(tr("Update automatically every:"), pInterval);
-    pLayout->addRow(QString(), pAtStart);
     pLayout->addRow(tr("Articles per page:"), pPageSize);
     auto* pButtons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     connect(pButtons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
@@ -543,14 +529,8 @@ void CMainWindow::ShowSettings()
         return;
 
     const bool bNewPages = pPageSize->value() != m_config.nPageSize;
-    m_config.nUpdateMinutes = pInterval->value();
-    m_config.bUpdateAtStart = pAtStart->isChecked();
     m_config.nPageSize = pPageSize->value();
     m_config.Save(m_settings);
-    if (m_config.nUpdateMinutes > 0)
-        m_updateTimer.start(m_config.nUpdateMinutes * 60 * 1000);
-    else
-        m_updateTimer.stop();
     if (bNewPages)
         RefreshList();
 }

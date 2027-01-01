@@ -25,7 +25,10 @@ int main(int argc, char* argv[])
     QApplication::setApplicationName(QStringLiteral("mkRssReader"));
     QApplication::setApplicationVersion(QStringLiteral(MKRSSREADER_VERSION));
     QApplication::setDesktopFileName(QStringLiteral("mkRssReader"));
-    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/mkRssReader.svg")));
+    QIcon icon;
+    for (const int nSize : { 16, 24, 32, 48, 64 })
+        icon.addFile(QStringLiteral(":/icons/mkRssReader-%1.png").arg(nSize));
+    QApplication::setWindowIcon(icon);
 
     QTranslator translatorQt;
     if (translatorQt.load(QLocale::system(), QStringLiteral("qtbase"), QStringLiteral("_"),

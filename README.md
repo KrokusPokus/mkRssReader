@@ -7,7 +7,7 @@ Layout and operation follow [GreatNews](https://github.com/KrokusPokus/GreatNews
 
 - RSS 0.9x/2.0, RSS 1.0 and Atom; entering the address of a website finds the feed it announces
 - Groups (nested), order and groups by drag and drop, import and export as OPML
-- Automatic updates; unchanged feeds are not downloaded again (ETag, Last-Modified)
+- Updates at program start and on request (F5), not in the background; unchanged feeds are not downloaded again (ETag, Last-Modified)
 - Search in title, text and author (Ctrl+F; every word must occur)
 - Articles are shown without scripts, frames and foreign styles. Links open in the default browser.
 
@@ -58,5 +58,7 @@ For development, `./build.sh` builds into `build/bin/` without installing, and `
 translation sources in `i18n/*.ts`. With `-DBUILD_TESTING=ON`, `ctest` runs the tests in `test/`.
 
 ## License
+
+The program icon is that of GreatNews (GPL).
 
 GPL-3.0-only, see [LICENSE](LICENSE).
