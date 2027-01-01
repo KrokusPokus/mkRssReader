@@ -1,7 +1,7 @@
 /* Two-column newspaper page. The class names are those of GreatNews, so its styles can be used as a starting point. */
-body { margin: 0; padding: 0 10px 10px; background: #c0c0c0; color: #202020; font: 15px Tahoma, Verdana, 'DejaVu Sans', sans-serif; }
+body { margin: 0; padding: 0 10px 10px; background: #c0c0c0; color: #202020; font: 15px 'Liberation Sans', sans-serif; }
 
-div.gn_pager { clear: both; margin: 10px; text-align: right; font-size: 13px; font-weight: bold; }
+div.gn_pager { clear: both; margin: 10px; text-align: right; font: bold 13px 'Noto Sans', sans-serif; }
 .gn_pager span, .gn_pager a { padding: 5px 10px; }
 .gn_pager span { color: #888; }
 .gn_pager .gn_pagenumber { color: #333; font-style: italic; }
@@ -12,7 +12,7 @@ div.gn_story { width: 100%; }
 div.gn_stories { width: 49%; }
 @media (max-width: 700px) { div.gn_stories { width: 100%; } }
 
-div.gn_storytitle { margin-bottom: 10px; font: bold 16px Arial, 'Liberation Sans', sans-serif; }
+div.gn_storytitle { margin-bottom: 10px; font: bold 16px 'Noto Sans', sans-serif; }
 a.gn_storytitle { color: #00f; text-decoration: none; }
 a.gn_storytitle:hover { text-decoration: underline; }
 .gn_readitem a.gn_storytitle { color: #44447c; }
@@ -24,7 +24,9 @@ a.gn_mark { display: inline-block; box-sizing: border-box; width: 10px; height: 
 div.gn_storydetails { line-height: 1.35; }
 .gn_storydetails img, .gn_storydetails video { max-width: 100%; height: auto; }
 .gn_storydetails pre { overflow-x: auto; }
-div.gn_storyfooter { clear: both; margin-top: 15px; font: 10px Verdana, 'DejaVu Sans', sans-serif; }
+/* Tables smaller than the text (three quarters, as in GreatNews); a fixed size, so that nested tables do not shrink again */
+.gn_storydetails th, .gn_storydetails td { font-size: 11.25px; }
+div.gn_storyfooter { clear: both; margin-top: 15px; font: 10px 'Noto Sans', sans-serif; }
 div.gn_empty { padding: 60px 20px; text-align: center; }
 
 .gn_noimages img { display: none; }
